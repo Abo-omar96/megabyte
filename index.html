@@ -321,6 +321,25 @@ footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
 .stk tr:hover td:first-child{background:#243147}
 .xscroll{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 
+/* تمرير رأسي مستقل لقوائم البيانات حتى لا تطول الصفحة بالكامل */
+.data-scroll{max-height: min(62vh, 620px);max-height:min(62dvh,620px);overflow-y:auto;overflow-x:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;position:relative}
+.data-scroll thead th{position:sticky;top:0;z-index:3;background:#0f172a}
+.data-scroll::-webkit-scrollbar{width:10px;height:10px}
+.data-scroll::-webkit-scrollbar-track{background:#0f172a;border-radius:10px}
+.data-scroll::-webkit-scrollbar-thumb{background:#475569;border:2px solid #0f172a;border-radius:10px}
+.data-scroll{scrollbar-width:thin;scrollbar-color:#475569 #0f172a}
+@media(max-width:639px){.data-scroll{max-height:58vh;max-height:58dvh}}
+
+/* صناديق الفلترة: واضحة ومناسبة للقوائم الكبيرة والموبايل */
+.filter-panel{display:flex;flex-direction:column;gap:.65rem;padding:.85rem;background:rgba(15,23,42,.72);border:1px solid rgba(71,85,105,.65);border-radius:.9rem}
+.filter-heading{display:flex;align-items:center;gap:.5rem;color:#cbd5e1;font-size:.82rem;font-weight:700}
+.filter-heading i{color:#4ade80}
+.filter-count{margin-right:auto;color:#94a3b8;font-size:.72rem;font-weight:500}
+.filter-input{display:block;width:100%;min-height:2.85rem;padding:.7rem .9rem;border:1px solid #475569;border-radius:.7rem;background:#020617;color:#f8fafc;font-size:.9rem;outline:none;transition:border-color .15s,box-shadow .15s}
+.filter-input:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.12)}
+.filter-input::placeholder{color:#64748b}
+@media(min-width:640px){.filter-panel{padding:1rem}.filter-input{max-width:100%}}
+
 body.modal-open{overflow:hidden}
 #modalBox{max-height:90vh;max-height:90dvh}
 
@@ -464,7 +483,11 @@ body.modal-open{overflow:hidden}
                             <button type="submit" id="snapSubmit" class="bg-brand-600 hover:bg-brand-500 text-white px-6 py-2.5 rounded-xl font-semibold text-sm"><i class="fa-solid fa-plus ml-1"></i> حفظ اللقطة</button>
                         </div>
                     </form>
-                    <div class="xscroll overflow-x-auto border border-slate-700/80 rounded-xl">
+                    <div class="filter-panel no-print">
+                        <div class="filter-heading"><i class="fa-solid fa-filter"></i><span>تصفية لقطات الرصيد</span><small id="snapshotsCount" class="filter-count"></small></div>
+                        <input id="snapshotsSearch" type="search" autocomplete="off" placeholder="ابحث بالتاريخ أو الوردية أو قيمة الرصيد..." class="filter-input">
+                    </div>
+                    <div class="xscroll data-scroll overflow-x-auto overflow-y-auto border border-slate-700/80 rounded-xl">
                         <table class="rt stk w-full text-right text-sm text-slate-300">
                             <thead class="bg-slate-900/80 text-xs text-slate-400 border-b border-slate-700"><tr>
                                 <th class="p-3">التاريخ</th><th class="p-3 font-bold">رأس المال (= الإيراد − المنصرف)</th><th class="p-3">فورى</th><th class="p-3">أمان</th><th class="p-3">مجمد</th><th class="p-3">فكة</th><th class="p-3">فضية</th>
@@ -753,12 +776,15 @@ body.modal-open{overflow:hidden}
     }
     function renderSnapshots() {
         const list = sortedSnaps(); let prevNet = null, prevT = null;
+        const q = ($('snapshotsSearch')?.value || '').toLowerCase().trim();
         const rows = list.map(s => {
             const net = snapNet(s), t = ts(s.date);
             const delta = prevNet === null ? null : r2(net - prevNet);
             const days = prevT === null ? '' : Math.round((t - prevT) / 86400000);
             prevNet = net; prevT = t;
-            return `<tr class="hover:bg-slate-800/50">
+            return { s, net, delta, days };
+        }).filter(({s, net}) => !q || [fmtDate(s.date), s.date, s.shift, s.fawry, s.aman, s.frozen, s.fakka, s.silver, net, snapRevenue(s), snapExpense(s), s.k].some(v => String(v ?? '').toLowerCase().includes(q)))
+          .map(({s, net, delta, days}) => `<tr class="hover:bg-slate-800/50">
                 <td data-label="التاريخ" class="p-3 font-mono text-xs text-slate-400">${esc(fmtDate(s.date))}</td>
                 <td data-label="رأس المال" class="p-3 font-mono font-bold">${formatNum(net)}</td>
                 <td data-label="فورى" class="p-3 font-mono">${formatNum(s.fawry)}</td><td data-label="أمان" class="p-3 font-mono">${formatNum(s.aman)}</td>
@@ -768,9 +794,9 @@ body.modal-open{overflow:hidden}
                 <td data-label="الزيادة المسجلة" class="p-3 font-mono text-amber-400">${s.k == null ? '—' : formatNum(s.k)}</td>
                 <td data-label="الوردية" class="p-3 text-xs">${esc(s.shift || '—')}</td><td data-label="المدة (يوم)" class="p-3 font-mono text-xs">${days === '' ? '—' : days}</td>
                 <td class="p-3 no-print"><button data-act="editSnap" data-id="${esc(s.id)}" aria-label="تعديل" class="act text-indigo-400"><i class="fa-solid fa-pen"></i></button>
-                <button data-act="delSnap" data-id="${esc(s.id)}" aria-label="حذف" class="act text-red-400"><i class="fa-solid fa-trash"></i></button></td></tr>`;
-        }).reverse();
-        $('snapshotsBody').innerHTML = rows.join('') || '<tr><td colspan="14" class="p-6 text-center text-slate-500">لا توجد لقطات</td></tr>';
+                <button data-act="delSnap" data-id="${esc(s.id)}" aria-label="حذف" class="act text-red-400"><i class="fa-solid fa-trash"></i></button></td></tr>`);
+        $('snapshotsBody').innerHTML = rows.reverse().join('') || '<tr><td colspan="14" class="p-6 text-center text-slate-500">لا توجد نتائج مطابقة للبحث</td></tr>';
+        if ($('snapshotsCount')) $('snapshotsCount').textContent = `عرض ${rows.length} من ${list.length} لقطة`;
     }
 
     // ---------- جداول CRUD العامة ----------
@@ -847,10 +873,11 @@ body.modal-open{overflow:hidden}
         $('crud-' + name).innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
                 <div><h3 class="text-lg font-bold text-white">${E.title}</h3><p class="text-xs text-slate-400">${E.hint}</p></div>
-                <div class="flex items-center gap-2 no-print">
-                    <input type="text" data-search="${name}" placeholder="بحث..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-40">
-                    <button type="button" data-act="exportSec" data-sec="${name}" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold"><i class="fa-solid fa-file-excel ml-1 text-emerald-400"></i> Excel</button>
-                </div>
+                <button type="button" data-act="exportSec" data-sec="${name}" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold no-print"><i class="fa-solid fa-file-excel ml-1 text-emerald-400"></i> Excel</button>
+            </div>
+            <div class="filter-panel no-print">
+                <div class="filter-heading"><i class="fa-solid fa-filter"></i><span>فلترة وبحث ${E.title}</span><small data-search-count="${name}" class="filter-count"></small></div>
+                <input type="search" data-search="${name}" autocomplete="off" placeholder="اكتب الاسم أو الرقم أو أي بيان للبحث..." class="filter-input">
             </div>
             <form data-form="${name}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-900/60 p-5 rounded-xl border border-slate-700/50">
                 <input type="hidden" name="__id">${fields}
@@ -860,7 +887,7 @@ body.modal-open{overflow:hidden}
                 </div>
             </form>
             <div data-summary="${name}" class="text-sm text-slate-300"></div>
-            <div class="xscroll overflow-x-auto border border-slate-700/80 rounded-xl"><table class="rt stk w-full text-right text-sm text-slate-300">
+            <div class="xscroll data-scroll overflow-x-auto overflow-y-auto border border-slate-700/80 rounded-xl"><table class="rt stk w-full text-right text-sm text-slate-300">
                 <thead class="bg-slate-900/80 text-xs text-slate-400 border-b border-slate-700"><tr>${E.cols.map(c => `<th class="p-3">${c.l}</th>`).join('')}<th class="p-3 no-print text-center">إجراء</th></tr></thead>
                 <tbody data-body="${name}" class="divide-y divide-slate-800"></tbody></table></div>`;
     }
@@ -876,6 +903,8 @@ body.modal-open{overflow:hidden}
                 <button data-act="crudDel" data-ent="${name}" data-id="${esc(it.id)}" aria-label="حذف" class="act text-red-400"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('')
             || `<tr><td colspan="${E.cols.length + 1}" class="p-6 text-center text-slate-500">لا توجد بيانات</td></tr>`;
         document.querySelector(`[data-summary="${name}"]`).innerHTML = E.summary();
+        const count = document.querySelector(`[data-search-count="${name}"]`);
+        if (count) count.textContent = `عرض ${items.length} من ${D()[name].length} سجل`;
     }
     function crudReset(name) {
         const f = document.querySelector(`form[data-form="${name}"]`); f.reset(); f.elements['__id'].value = '';
@@ -1049,6 +1078,7 @@ body.modal-open{overflow:hidden}
     });
     document.addEventListener('input', (e) => {
         if (e.target.matches('[data-search]')) renderCrudBody(e.target.dataset.search);
+        if (e.target.id === 'snapshotsSearch') renderSnapshots();
         if (e.target.closest('#snapshotForm')) renderSnapPreview();
     });
     document.addEventListener('change', (e) => {
