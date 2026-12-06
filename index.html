@@ -305,6 +305,8 @@ footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
 
 /* شريط التبويبات: يلتصق أسفل الترويسة ويُمرَّر أفقياً بدون شريط تمرير */
 .tabbar{position:sticky;top:var(--hdr);z-index:30;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+/* الشريط الفرعي داخل القسم لا يثبت مع الشريط الرئيسي حتى لا يتداخلا */
+.tabbar.subtabbar{position:relative;top:auto;z-index:1}
 .tabbar::-webkit-scrollbar{display:none}
 .tab-btn{transition:background-color .15s,color .15s}
 .tab-btn:not(.bg-brand-600):hover{background:#1e293b;color:#fff}
@@ -318,21 +320,30 @@ footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
 .act-txt{display:inline-flex;align-items:center;min-height:2.25rem;padding:0 .7rem;border-radius:.5rem;font-size:.8rem;font-weight:600;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);margin-left:.25rem}
 .act-b{display:inline-flex;align-items:center;justify-content:center;min-height:2.5rem}
 
-/* عمود التاريخ ثابت أثناء التمرير الأفقي للجداول العريضة */
-.stk th:first-child,.stk td:first-child{position:sticky;right:0;z-index:1}
+/* تثبيت العمود الأول للجداول العريضة دون تداخل طبقات الصفوف */
+.stk th:first-child,.stk td:first-child{position:sticky;right:0;z-index:2}
 .stk td:first-child{background:#1e293b}
-.stk th:first-child{background:#162134}
+.stk th:first-child{background:#162134;z-index:6}
 .stk tr:hover td:first-child{background:#243147}
 .xscroll{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 
-/* تمرير رأسي مستقل لقوائم البيانات حتى لا تطول الصفحة بالكامل */
-.data-scroll{max-height: min(62vh, 620px);max-height:min(62dvh,620px);overflow-y:auto;overflow-x:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;position:relative}
-.data-scroll thead th{position:sticky;top:0;z-index:3;background:#0f172a}
+/* حاوية مستقلة لكل قائمة: تمنع طبقات الجداول من التداخل بين الأقسام */
+.data-scroll{display:block;width:100%;max-height:min(62vh,620px);max-height:min(62dvh,620px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;position:relative;isolation:isolate;z-index:0}
+.data-scroll table{border-collapse:separate;border-spacing:0;min-width:100%}
+.data-scroll thead{position:relative;z-index:4}
+.data-scroll thead th{position:sticky;top:0;z-index:4;background:#0f172a;background-clip:padding-box}
+.data-scroll thead th:first-child{z-index:7;background:#162134}
+.data-scroll tbody td:first-child{z-index:2;background:#1e293b;background-clip:padding-box}
+.data-scroll tbody tr:hover td:first-child{background:#243147}
 .data-scroll::-webkit-scrollbar{width:10px;height:10px}
 .data-scroll::-webkit-scrollbar-track{background:#0f172a;border-radius:10px}
 .data-scroll::-webkit-scrollbar-thumb{background:#475569;border:2px solid #0f172a;border-radius:10px}
 .data-scroll{scrollbar-width:thin;scrollbar-color:#475569 #0f172a}
-@media(max-width:639px){.data-scroll{max-height:58vh;max-height:58dvh}}
+@media(max-width:639px){
+  .data-scroll{max-height:58vh;max-height:58dvh;overflow-x:hidden}
+  .stk th:first-child,.stk td:first-child{position:static;right:auto;z-index:auto}
+  .data-scroll tbody td:first-child{background:transparent}
+}
 
 /* صناديق الفلترة: واضحة ومناسبة للقوائم الكبيرة والموبايل */
 .filter-panel{display:flex;flex-direction:column;gap:.65rem;padding:.85rem;background:rgba(15,23,42,.72);border:1px solid rgba(71,85,105,.65);border-radius:.9rem}
@@ -577,7 +588,7 @@ body.modal-open{overflow:hidden}
                             <div class="text-xs text-slate-400">العملة: <b class="text-emerald-400">الجنيه المصري</b></div>
                         </div>
                     </div>
-                    <div class="tabbar xscroll flex gap-2 overflow-x-auto no-print" role="tablist">
+                    <div class="tabbar subtabbar xscroll flex gap-2 overflow-x-auto no-print" role="tablist">
                         <button type="button" data-network-tab="network-sales" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400">فواتير جيجا</button>
                         <button type="button" data-network-tab="network-customers" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400">عملاء الشبكة</button>
                         <button type="button" data-network-tab="network-expenses" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400">المصروفات</button>
