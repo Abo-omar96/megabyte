@@ -13,6 +13,8 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322c55e'/%3E%3Cpath d='M14 18h36v12H14zM14 34h36v12H14z' fill='%23052e16'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style id="app-css">*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
 ::before,::after{--tw-content:''}
 html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;-webkit-tap-highlight-color:transparent}
@@ -284,6 +286,8 @@ i.fa-print,.ico-print{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w
 i.fa-magnifying-glass,.ico-magnifying-glass{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%228%22/%3E%3Cpath d=%22m21 21-4.35-4.35%22/%3E%3C/svg%3E")}
 i.fa-filter,.ico-filter{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 5h16l-6 7v5l-4 2v-7z%22/%3E%3C/svg%3E")}
 i.fa-clock-rotate-left,.ico-clock-rotate-left{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 12a9 9 0 1 0 2.64-6.36L3 8%22/%3E%3Cpath d=%22M3 3v5h5%22/%3E%3Cpath d=%22M12 7v5l3 2%22/%3E%3C/svg%3E")}
+i.fa-arrow-trend-down,.ico-arrow-trend-down{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7l6 6 4-4 8 8%22/%3E%3Cpath d=%22M15 17h6v-6%22/%3E%3C/svg%3E")}
+i.fa-money-bill-wave,.ico-money-bill-wave{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%225%22 width=%2220%22 height=%2214%22 rx=%222%22/%3E%3Cpath d=%22M6 9a2 2 0 0 1-2 2M18 9a2 2 0 0 0 2 2M6 15a2 2 0 0 0-2-2M18 15a2 2 0 0 1 2-2%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E")}
 /* ===== تنسيقات التطبيق (فوق أصناف Tailwind المولّدة) ===== */
 :root{color-scheme:dark;--hdr:56px}
 html{scroll-padding-top:calc(var(--hdr) + 64px);scrollbar-color:#374151 #1f2937}
@@ -310,6 +314,8 @@ footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
 .tabbar.subtabbar{position:relative;top:auto;z-index:1}
 .tabbar::-webkit-scrollbar{display:none}
 .tab-btn,.network-tab-btn{transition:background-color .15s ease,color .15s ease,box-shadow .15s ease}
+.tab-btn>i,.network-tab-btn>i{display:inline-block;width:1.1rem;min-width:1.1rem;text-align:center;line-height:1;vertical-align:middle}
+.fa-solid{line-height:1;vertical-align:middle}
 .tab-btn:not(.bg-brand-600):hover,.network-tab-btn:not(.bg-brand-600):hover{background:#1e293b;color:#fff;box-shadow:inset 0 0 0 1px rgba(148,163,184,.22)}
 .tab-btn:focus-visible,.network-tab-btn:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 
@@ -589,7 +595,7 @@ body.modal-open{overflow:hidden}
                         </div>
                         <button type="button" data-network-tab="network-sales" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-receipt ml-1" aria-hidden="true"></i> فواتير جيجا</button>
                         <button type="button" data-network-tab="network-customers" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-address-book ml-1" aria-hidden="true"></i> عملاء الشبكة</button>
-                        <button type="button" data-network-tab="network-expenses" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-filter ml-1" aria-hidden="true"></i> المصروفات</button>
+                        <button type="button" data-network-tab="network-expenses" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-money-bill-wave ml-1" aria-hidden="true"></i> المصروفات</button>
                         <button type="button" data-network-tab="network-treasury" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-wallet ml-1" aria-hidden="true"></i> خزينة الشبكة</button>
                         <button type="button" data-network-tab="network-profit" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-calculator ml-1" aria-hidden="true"></i> صافي الربح</button>
                         <button type="button" data-network-tab="network-devices" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-network-wired ml-1"></i> IP Address</button>
