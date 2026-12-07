@@ -1525,15 +1525,29 @@ body.modal-open{overflow:hidden}
     }
     function networkOpenShortcut(type) {
         const invoice = type === 'invoice';
+
+        // انتقل أولاً إلى القسم الرئيسي للشبكة، ثم إلى التبويب الداخلي المطلوب.
+        // كان الاختصار يغيّر التبويب الداخلي فقط، لذلك يظل مخفياً إذا كان المستخدم في قسم آخر.
+        switchTab('network');
         networkSwitchTab(invoice ? 'network-sales' : 'network-expenses');
-        if (invoice) {
-            networkResetInvoiceForm();
-            $('networkInvoiceForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            $('networkInvoiceCustomerSearch').focus({ preventScroll: true });
+
+        const form = $(invoice ? 'networkInvoiceForm' : 'networkExpenseForm');
+        const focusField = $(invoice ? 'networkInvoiceCustomerSearch' : 'networkExpenseDate');
+
+        if (invoice) networkResetInvoiceForm();
+        else networkResetExpenseForm();
+
+        // انتظر تحديث العرض حتى يصبح النموذج ظاهراً قبل التمرير والتركيز عليه.
+        const revealForm = () => {
+            if (!form || form.closest('.tab-content')?.classList.contains('hidden') ||
+                form.closest('.network-tab-content')?.classList.contains('hidden')) return;
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (focusField) focusField.focus({ preventScroll: true });
+        };
+        if (typeof window.requestAnimationFrame === 'function') {
+            window.requestAnimationFrame(revealForm);
         } else {
-            networkResetExpenseForm();
-            $('networkExpenseForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            $('networkExpenseDate').focus({ preventScroll: true });
+            setTimeout(revealForm, 0);
         }
     }
     // ---------- الحسابات (نفس معادلات الإكسل) ----------
