@@ -325,6 +325,13 @@ footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
 /* بطاقات المؤشرات */
 .kpi-num{font-size:clamp(1rem,5.2vw,1.5rem);line-height:1.25;overflow-wrap:anywhere}
 
+/* أزرار الفاتورة والمصروف: مثبتة أعلى البرنامج أسفل اسم النظام */
+.global-network-actions{position:relative;z-index:41;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.55rem;width:100%;max-width:80rem;margin:0 auto;padding:0 max(1rem,env(safe-area-inset-left)) .7rem max(1rem,env(safe-area-inset-right));background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.global-network-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:2.55rem;padding:.6rem 1rem}
+main.safe{padding-bottom:1.5rem}
+@media(max-width:420px){.global-network-actions{gap:.4rem;padding-bottom:.6rem}.global-network-actions button{flex:1 1 auto;padding:.58rem .65rem;font-size:.75rem;min-height:2.4rem}}
+@media print{.global-network-actions{display:none!important}main.safe{padding-bottom:1rem}}
+
 /* أزرار الإجراءات (مناسبة للمس) */
 .act{display:inline-flex;align-items:center;justify-content:center;min-width:2.25rem;min-height:2.25rem;border-radius:.5rem;vertical-align:middle}
 .act:hover{background:rgba(148,163,184,.14)}
@@ -429,6 +436,11 @@ body.modal-open{overflow:hidden}
                 <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span><span id="syncText">جاري الاتصال...</span>
             </div>
         </div>
+        <!-- إجراءات سريعة مثبتة أعلى الشاشة وتظل متاحة في جميع الأقسام -->
+        <div id="globalNetworkActions" class="global-network-actions no-print" role="group" aria-label="إجراءات الشبكة السريعة">
+            <button type="button" data-network-shortcut="invoice" title="إضافة فاتورة جديدة" aria-label="إضافة فاتورة جديدة" class="bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-150 shadow-lg hover:shadow-xl"><i class="fa-solid fa-plus ml-1" aria-hidden="true"></i> فاتورة جديدة</button>
+            <button type="button" data-network-shortcut="expense" title="إضافة مصروف جديد" aria-label="إضافة مصروف جديد" class="bg-rose-600 hover:bg-rose-500 active:bg-rose-700 ring-1 ring-rose-400/30 shadow-lg shadow-rose-950/30 hover:shadow-xl text-white rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-150"><i class="fa-solid fa-arrow-trend-down ml-1" aria-hidden="true"></i> مصروف جديد</button>
+        </div>
     </header>
 
     <main class="safe max-w-7xl mx-auto px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
@@ -505,10 +517,7 @@ body.modal-open{overflow:hidden}
                     <span class="mx-2 text-slate-700">|</span>
                     عملاء الشبكة: <strong id="networkKpiCustomers" class="font-mono text-indigo-300">0</strong>
                 </p>
-                <div class="flex flex-wrap items-center gap-2 no-print">
-                    <button type="button" data-network-shortcut="invoice" title="إضافة فاتورة جديدة" aria-label="إضافة فاتورة جديدة" class="shrink-0 bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 shadow-sm hover:shadow-md"><i class="fa-solid fa-plus ml-1" aria-hidden="true"></i> فاتورة جديدة</button>
-                    <button type="button" data-network-shortcut="expense" title="إضافة مصروف جديد" aria-label="إضافة مصروف جديد" class="shrink-0 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 ring-1 ring-rose-400/30 shadow-sm shadow-rose-950/30 hover:shadow-md text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150"><i class="fa-solid fa-arrow-trend-down ml-1" aria-hidden="true"></i> مصروف جديد</button>
-                </div>
+
             </div>
         </div>
 
@@ -796,6 +805,7 @@ body.modal-open{overflow:hidden}
         </div>
     </main>
     <footer class="bg-slate-950 border-t border-slate-800 pt-4 text-center text-xs text-slate-500 no-print"><p>نظام ميجا بايت © 2026</p></footer>
+
 </div>
 
 <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
