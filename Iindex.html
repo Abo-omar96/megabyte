@@ -288,6 +288,9 @@ i.fa-filter,.ico-filter{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www
 i.fa-clock-rotate-left,.ico-clock-rotate-left{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 12a9 9 0 1 0 2.64-6.36L3 8%22/%3E%3Cpath d=%22M3 3v5h5%22/%3E%3Cpath d=%22M12 7v5l3 2%22/%3E%3C/svg%3E")}
 i.fa-arrow-trend-down,.ico-arrow-trend-down{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7l6 6 4-4 8 8%22/%3E%3Cpath d=%22M15 17h6v-6%22/%3E%3C/svg%3E")}
 i.fa-money-bill-wave,.ico-money-bill-wave{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%225%22 width=%2220%22 height=%2214%22 rx=%222%22/%3E%3Cpath d=%22M6 9a2 2 0 0 1-2 2M18 9a2 2 0 0 0 2 2M6 15a2 2 0 0 0-2-2M18 15a2 2 0 0 1 2-2%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E")}
+/* أيقونات الرسوم البيانية — نفس أسلوب SVG الخطي المستخدم بالتطبيق */
+i.fa-chart-column,.ico-chart-column{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 3v18h18%22/%3E%3Crect x=%227%22 y=%2212%22 width=%223%22 height=%226%22 rx=%22.5%22/%3E%3Crect x=%2214%22 y=%227%22 width=%223%22 height=%2211%22 rx=%22.5%22/%3E%3C/svg%3E")}
+i.fa-chart-pie,.ico-chart-pie{--ico:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21.2 15A9 9 0 1 1 9 2.8V12z%22/%3E%3Cpath d=%22M14 3.1A9 9 0 0 1 20.9 10H14z%22/%3E%3C/svg%3E")}
 /* ===== تنسيقات التطبيق (فوق أصناف Tailwind المولّدة) ===== */
 :root{color-scheme:dark;--hdr:56px}
 html{scroll-padding-top:calc(var(--hdr) + 64px);scrollbar-color:#374151 #1f2937}
@@ -322,11 +325,23 @@ footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
 /* بطاقات المؤشرات */
 .kpi-num{font-size:clamp(1rem,5.2vw,1.5rem);line-height:1.25;overflow-wrap:anywhere}
 
+/* أزرار الفاتورة والمصروف: مثبتة أعلى البرنامج أسفل اسم النظام */
+.global-network-actions{position:relative;z-index:41;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.55rem;width:100%;max-width:80rem;margin:0 auto;padding:0 max(1rem,env(safe-area-inset-left)) .7rem max(1rem,env(safe-area-inset-right));background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.global-network-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:2.55rem;padding:.6rem 1rem}
+main.safe{padding-bottom:1.5rem}
+@media(max-width:420px){.global-network-actions{gap:.4rem;padding-bottom:.6rem}.global-network-actions button{flex:1 1 auto;padding:.58rem .65rem;font-size:.75rem;min-height:2.4rem}}
+@media print{.global-network-actions{display:none!important}main.safe{padding-bottom:1rem}}
+
 /* أزرار الإجراءات (مناسبة للمس) */
 .act{display:inline-flex;align-items:center;justify-content:center;min-width:2.25rem;min-height:2.25rem;border-radius:.5rem;vertical-align:middle}
 .act:hover{background:rgba(148,163,184,.14)}
 .act-txt{display:inline-flex;align-items:center;min-height:2.25rem;padding:0 .7rem;border-radius:.5rem;font-size:.8rem;font-weight:600;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);margin-left:.25rem}
 .act-b{display:inline-flex;align-items:center;justify-content:center;min-height:2.5rem}
+/* زر حفظ مصروفات الشبكة: تفاعل لوني واضح ومتناسق مع زر إضافة مصروف */
+.network-expense-save{border:1px solid rgba(251,113,133,.35);box-shadow:0 4px 12px rgba(136,19,55,.18);transition:background-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.network-expense-save:hover{background:#f43f5e;box-shadow:0 6px 16px rgba(225,29,72,.24)}
+.network-expense-save:active{background:#be123c;transform:translateY(1px);box-shadow:0 2px 6px rgba(136,19,55,.2)}
+.network-expense-save:focus-visible{outline:2px solid #fda4af;outline-offset:2px}
 
 /* تثبيت العمود الأول للجداول العريضة دون تداخل طبقات الصفوف */
 .stk th:first-child,.stk td:first-child{position:sticky;right:0;z-index:2}
@@ -366,6 +381,21 @@ footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
 body.modal-open{overflow:hidden}
 #modalBox{max-height:90vh;max-height:90dvh}
 
+/* نافذة تأكيد الحفظ: بنفس الهوية الداكنة واللون الأخضر، وفي منتصف الشاشة على كل الأجهزة */
+.save-confirm-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(2,6,23,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:saveConfirmFade .16s ease-out}
+.save-confirm-box{width:min(100%,26rem);margin:auto;background:#1e293b;border:1px solid #475569;border-radius:1.15rem;box-shadow:0 24px 70px rgba(0,0,0,.48);padding:1.35rem;text-align:right;animation:saveConfirmPop .18s ease-out}
+.save-confirm-icon{width:3rem;height:3rem;display:flex;align-items:center;justify-content:center;margin:0 auto .85rem;border-radius:1rem;background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.28);color:#4ade80;font-size:1.25rem}
+.save-confirm-title{color:#f8fafc;font-size:1.05rem;font-weight:800;text-align:center;margin-bottom:.55rem}
+.save-confirm-message{color:#cbd5e1;font-size:.9rem;line-height:1.8;text-align:center;white-space:pre-line;margin-bottom:1.25rem}
+.save-confirm-actions{display:flex;gap:.65rem}
+.save-confirm-actions button{flex:1;min-height:2.8rem;border-radius:.75rem;font-size:.88rem;font-weight:700;transition:background .15s,transform .15s}
+.save-confirm-yes{background:#16a34a;color:white;border:1px solid #22c55e}
+.save-confirm-yes:hover{background:#15803d}
+.save-confirm-no{background:#334155;color:#e2e8f0;border:1px solid #475569}
+.save-confirm-no:hover{background:#475569}
+.save-confirm-actions button:active{transform:scale(.98)}
+@keyframes saveConfirmFade{from{opacity:0}to{opacity:1}}
+@keyframes saveConfirmPop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom));z-index:60;max-width:90vw;background:#1e293b;border:1px solid #475569;color:#fff;padding:.6rem 1rem;border-radius:.75rem;font-size:.85rem;line-height:1.4;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 
@@ -420,6 +450,11 @@ body.modal-open{overflow:hidden}
             <div id="syncStatus" class="shrink-0 whitespace-nowrap flex items-center space-x-1.5 space-x-reverse text-xs bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-lg text-slate-400">
                 <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span><span id="syncText">جاري الاتصال...</span>
             </div>
+        </div>
+        <!-- إجراءات سريعة مثبتة أعلى الشاشة وتظل متاحة في جميع الأقسام -->
+        <div id="globalNetworkActions" class="global-network-actions no-print" role="group" aria-label="إجراءات الشبكة السريعة">
+            <button type="button" data-network-shortcut="invoice" title="إضافة فاتورة جديدة" aria-label="إضافة فاتورة جديدة" class="bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-150 shadow-lg hover:shadow-xl"><i class="fa-solid fa-plus ml-1" aria-hidden="true"></i> فاتورة جديدة</button>
+            <button type="button" data-network-shortcut="expense" title="إضافة مصروف جديد" aria-label="إضافة مصروف جديد" class="bg-rose-600 hover:bg-rose-500 active:bg-rose-700 ring-1 ring-rose-400/30 shadow-lg shadow-rose-950/30 hover:shadow-xl text-white rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-150"><i class="fa-solid fa-arrow-trend-down ml-1" aria-hidden="true"></i> مصروف جديد</button>
         </div>
     </header>
 
@@ -491,11 +526,14 @@ body.modal-open{overflow:hidden}
                 <h3 id="networkKpiTreasury" class="kpi-num font-bold mt-2 font-mono">0 ج.م</h3>
                 <p class="text-[11px] text-slate-500 mt-2">الرصيد الحالي، ولا يساوي صافي الربح</p>
             </div>
-            <p class="col-span-full text-xs text-slate-500 px-1">
-                الفواتير في الفترة: <strong id="networkKpiInvoices" class="font-mono text-slate-300">0</strong>
-                <span class="mx-2 text-slate-700">|</span>
-                عملاء الشبكة: <strong id="networkKpiCustomers" class="font-mono text-indigo-300">0</strong>
-            </p>
+            <div class="col-span-full flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
+                <p class="text-xs text-slate-500">
+                    الفواتير في الفترة: <strong id="networkKpiInvoices" class="font-mono text-slate-300">0</strong>
+                    <span class="mx-2 text-slate-700">|</span>
+                    عملاء الشبكة: <strong id="networkKpiCustomers" class="font-mono text-indigo-300">0</strong>
+                </p>
+
+            </div>
         </div>
 
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl clip shadow-xl">
@@ -589,10 +627,6 @@ body.modal-open{overflow:hidden}
 
                 <div id="content-network" class="tab-content space-y-4 hidden">
                     <div class="tabbar subtabbar xscroll flex items-center gap-2 overflow-x-auto no-print" role="tablist">
-                        <div class="flex shrink-0 items-center gap-2 pl-2 ml-1 border-l border-slate-700/70" role="group" aria-label="إجراءات حسابات الشبكة">
-                            <button type="button" data-network-shortcut="invoice" title="إضافة فاتورة جديدة" aria-label="إضافة فاتورة جديدة" class="shrink-0 bg-brand-600 hover:bg-brand-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i class="fa-solid fa-plus ml-1" aria-hidden="true"></i> فاتورة جديدة</button>
-                            <button type="button" data-network-shortcut="expense" title="إضافة مصروف جديد" aria-label="إضافة مصروف جديد" class="shrink-0 bg-rose-600 hover:bg-rose-500 ring-1 ring-rose-400/30 shadow-sm shadow-rose-950/30 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap"><i class="fa-solid fa-arrow-trend-down ml-1" aria-hidden="true"></i> مصروف جديد</button>
-                        </div>
                         <button type="button" data-network-tab="network-sales" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-receipt ml-1" aria-hidden="true"></i> فواتير جيجا</button>
                         <button type="button" data-network-tab="network-customers" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-address-book ml-1" aria-hidden="true"></i> عملاء الشبكة</button>
                         <button type="button" data-network-tab="network-expenses" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-money-bill-wave ml-1" aria-hidden="true"></i> المصروفات</button>
@@ -600,7 +634,6 @@ body.modal-open{overflow:hidden}
                         <button type="button" data-network-tab="network-profit" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-calculator ml-1" aria-hidden="true"></i> صافي الربح</button>
                         <button type="button" data-network-tab="network-devices" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-network-wired ml-1"></i> IP Address</button>
                         <button type="button" data-network-tab="network-we" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-phone ml-1"></i> Client WE</button>
-                        <button type="button" data-network-tab="network-log" class="network-tab-btn shrink-0 px-3 py-2 rounded-xl text-sm font-semibold text-slate-400"><i class="fa-solid fa-clock-rotate-left ml-1"></i> سجل النشاط</button>
                     </div>
 
                     <div id="network-sales" class="network-tab-content space-y-4">
@@ -679,7 +712,7 @@ body.modal-open{overflow:hidden}
                                 <div class="flex gap-2"><input id="networkCategoryName" placeholder="تصنيف جديد" class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm"><button type="button" id="networkCategoryAdd" class="bg-slate-700 hover:bg-slate-600 px-3 rounded-xl text-xs">إضافة تصنيف</button></div>
                                 <div><label class="block text-xs text-slate-300 mb-1">المبلغ (ج.م)</label><input id="networkExpenseAmount" type="text" inputmode="decimal" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm"></div>
                                 <div><label class="block text-xs text-slate-300 mb-1">البيان أو الملاحظات</label><textarea id="networkExpenseNote" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea></div>
-                                <div class="flex gap-2"><button type="submit" id="networkExpenseSubmit" class="flex-1 bg-red-600 hover:bg-red-500 text-white py-2.5 rounded-xl text-sm font-semibold">حفظ المصروف</button><button type="button" id="networkExpenseCancel" class="hidden bg-slate-700 px-3 rounded-xl text-xs">إلغاء</button></div>
+                                <div class="flex gap-2"><button type="submit" id="networkExpenseSubmit" class="network-expense-save flex-1 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white py-2.5 rounded-xl text-sm font-semibold">حفظ المصروف</button><button type="button" id="networkExpenseCancel" class="hidden bg-slate-700 px-3 rounded-xl text-xs">إلغاء</button></div>
                             </form>
                             <div class="lg:col-span-2 space-y-3">
                                 <div class="filter-panel no-print">
@@ -721,9 +754,26 @@ body.modal-open{overflow:hidden}
                     <div id="network-profit" class="network-tab-content hidden space-y-4">
                         <div class="flex flex-wrap items-end gap-3 bg-slate-900/60 p-4 rounded-xl border border-slate-700/50">
                             <div><label class="block text-xs text-slate-300 mb-1">الفترة</label><select id="networkProfitPeriod" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm"><option value="all">كل الفترات</option><option value="today">اليوم</option><option value="week">هذا الأسبوع</option><option value="month" selected>هذا الشهر</option><option value="custom">فترة مخصصة</option></select></div>
-                            <div id="networkCustomDates" class="hidden flex gap-2"><input id="networkProfitFrom" type="date" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm"><input id="networkProfitTo" type="date" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm"></div>
+                            <div id="networkCustomDates" class="hidden flex flex-wrap gap-2"><div><label class="block text-xs text-slate-400 mb-1">من</label><input id="networkProfitFrom" type="date" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm"></div><div><label class="block text-xs text-slate-400 mb-1">إلى</label><input id="networkProfitTo" type="date" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm"></div></div>
                             <button type="button" id="networkProfitRefresh" class="bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 rounded-xl text-sm">عرض التقرير</button>
+                            <span id="networkProfitRangeLabel" class="text-xs text-slate-400 mr-auto"></span>
                         </div>
+                        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                            <div class="bg-slate-900/60 border border-slate-700/60 rounded-xl p-4">
+                                <div class="flex items-center justify-between gap-2 mb-3"><div><h4 class="font-bold text-white">مقارنة الإيرادات والمصروفات</h4><p class="text-xs text-slate-400 mt-1">رسم أعمدة يوضح الفرق بين إجمالي الإيرادات والمصروفات</p></div><i class="fa-solid fa-chart-column text-brand-400 text-xl"></i></div>
+                                <div id="networkProfitCompareChart" class="min-h-[250px] flex items-center justify-center" role="img" aria-label="رسم بياني لمقارنة الإيرادات والمصروفات"></div>
+                                <div class="flex flex-wrap justify-center gap-5 text-xs mt-2">
+                                    <span class="inline-flex items-center gap-2 text-emerald-300"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></i> الإيرادات <b id="networkProfitSalesTotal" class="font-mono">0 ج.م</b></span>
+                                    <span class="inline-flex items-center gap-2 text-rose-300"><i class="w-2.5 h-2.5 rounded-sm bg-rose-400"></i> المصروفات <b id="networkProfitExpensesTotal" class="font-mono">0 ج.م</b></span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-700/60"><div class="bg-slate-800/70 rounded-lg p-3"><span class="text-xs text-slate-400">عدد الفواتير</span><b id="networkProfitInvoicesCount" class="block text-lg text-emerald-300 mt-1">0</b></div><div class="bg-slate-800/70 rounded-lg p-3"><span class="text-xs text-slate-400">عدد المصروفات</span><b id="networkProfitExpensesCount" class="block text-lg text-rose-300 mt-1">0</b></div></div>
+                            </div>
+                            <div class="bg-slate-900/60 border border-slate-700/60 rounded-xl p-4">
+                                <div class="flex items-center justify-between gap-2 mb-3"><div><h4 class="font-bold text-white">توزيع المصروفات</h4><p class="text-xs text-slate-400 mt-1">رسم دائري يوضح نسبة كل تصنيف من إجمالي المصروفات</p></div><i class="fa-solid fa-chart-pie text-amber-400 text-xl"></i></div>
+                                <div id="networkProfitCategoriesChart" class="min-h-[250px] flex flex-col sm:flex-row items-center justify-center gap-5" role="img" aria-label="رسم دائري لتوزيع المصروفات"><p class="text-center text-sm text-slate-500 py-8">لا توجد مصروفات خلال الفترة</p></div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900/60 border border-brand-500/30 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3"><div><h4 class="font-bold text-white">ملخص صافي الربح</h4><p class="text-xs text-slate-400 mt-1">صافي الربح = إجمالي فواتير جيجا − إجمالي مصروفات الشبكة</p></div><div class="text-left"><span class="block text-xs text-slate-400">صافي الربح للفترة</span><strong id="networkProfitReportNet" class="font-mono text-2xl font-bold">0 ج.م</strong></div></div>
                     </div>
 
                     <div id="network-devices" class="network-tab-content hidden space-y-6">
@@ -732,7 +782,16 @@ body.modal-open{overflow:hidden}
                             <textarea data-setting="ipNotes" rows="5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono"></textarea></div>
                     </div>
 
-                    <div id="network-log" class="network-tab-content hidden space-y-4">
+                    <div id="network-we" class="network-tab-content hidden space-y-6">
+                        <p class="text-xs text-amber-400"><i class="fa-solid fa-triangle-exclamation ml-1"></i> كلمات المرور هنا محفوظة كنص. لا تشارك رمز المزامنة، وفعّل قواعد الأمان في Firebase.</p>
+                        <div id="crud-we" class="space-y-6"></div>
+                    </div>
+                </div>
+
+                <div id="content-data" class="tab-content space-y-6 hidden">
+                    <div class="border-b border-slate-700/60 pb-4"><h3 class="text-lg font-bold text-white">إدارة البيانات</h3><p class="text-xs text-slate-400">استيراد، نسخ احتياطي، وتصدير إلى Excel</p></div>
+                    <section id="network-log" class="space-y-4">
+
                         <div class="bg-slate-900/60 border border-slate-700/60 rounded-xl p-4">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                 <div><h4 class="font-bold text-white">سجل نشاط حسابات الشبكة</h4><p class="text-xs text-slate-400 mt-1">متابعة تلقائية لإضافة وتعديل وحذف فواتير جيجا ومصروفات الشبكة</p></div>
@@ -749,16 +808,7 @@ body.modal-open{overflow:hidden}
                             </div>
                             <p class="text-[11px] text-slate-500 mt-2">السجل يبدأ من تاريخ تفعيل الخاصية، ولا ينشئ تاريخًا رجعيًا للتعديلات القديمة.</p>
                         </div>
-                    </div>
-
-                    <div id="network-we" class="network-tab-content hidden space-y-6">
-                        <p class="text-xs text-amber-400"><i class="fa-solid fa-triangle-exclamation ml-1"></i> كلمات المرور هنا محفوظة كنص. لا تشارك رمز المزامنة، وفعّل قواعد الأمان في Firebase.</p>
-                        <div id="crud-we" class="space-y-6"></div>
-                    </div>
-                </div>
-
-                <div id="content-data" class="tab-content space-y-6 hidden">
-                    <div class="border-b border-slate-700/60 pb-4"><h3 class="text-lg font-bold text-white">إدارة البيانات</h3><p class="text-xs text-slate-400">استيراد، نسخ احتياطي، وتصدير إلى Excel</p></div>
+                    </section>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <button type="button" data-act="importSeed" class="bg-amber-600/90 hover:bg-amber-500 text-white p-4 rounded-xl text-sm font-bold text-right"><i class="fa-solid fa-file-import ml-2"></i> استيراد بيانات ملف الإكسل الحالي (يستبدل ما في البرنامج)</button>
                         <button type="button" data-act="exportAll" class="bg-emerald-700 hover:bg-emerald-600 text-white p-4 rounded-xl text-sm font-bold text-right"><i class="fa-solid fa-file-excel ml-2"></i> تصدير كل الأوراق إلى Excel</button>
@@ -771,6 +821,7 @@ body.modal-open{overflow:hidden}
         </div>
     </main>
     <footer class="bg-slate-950 border-t border-slate-800 pt-4 text-center text-xs text-slate-500 no-print"><p>نظام ميجا بايت © 2026</p></footer>
+
 </div>
 
 <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
@@ -1093,7 +1144,49 @@ body.modal-open{overflow:hidden}
             source: 'فاتورة', sourceKey: key, documentNo: String(invoice.no)
         }));
     }
-    function networkSaveInvoice(e) {
+    function showSaveConfirmation(message, title = 'تأكيد الحفظ') {
+        return new Promise(resolve => {
+            const overlay = document.createElement('div');
+            overlay.className = 'save-confirm-overlay';
+            overlay.setAttribute('role', 'presentation');
+            overlay.innerHTML = `
+                <section class="save-confirm-box" role="dialog" aria-modal="true" aria-labelledby="saveConfirmTitle" aria-describedby="saveConfirmMessage">
+                    <div class="save-confirm-icon"><i class="fa-solid fa-circle-question"></i></div>
+                    <h3 id="saveConfirmTitle" class="save-confirm-title">${esc(title)}</h3>
+                    <p id="saveConfirmMessage" class="save-confirm-message">${esc(message)}</p>
+                    <div class="save-confirm-actions">
+                        <button type="button" class="save-confirm-yes">موافق، احفظ</button>
+                        <button type="button" class="save-confirm-no">إلغاء</button>
+                    </div>
+                </section>`;
+            document.body.appendChild(overlay);
+            document.body.classList.add('modal-open');
+            const yes = overlay.querySelector('.save-confirm-yes');
+            const no = overlay.querySelector('.save-confirm-no');
+            let finished = false;
+            const finish = value => {
+                if (finished) return;
+                finished = true;
+                document.removeEventListener('keydown', onKeyDown);
+                overlay.remove();
+                if (!document.getElementById('modal') || document.getElementById('modal').classList.contains('hidden')) {
+                    document.body.classList.remove('modal-open');
+                }
+                resolve(value);
+            };
+            const onKeyDown = event => {
+                if (event.key === 'Escape') finish(false);
+                if (event.key === 'Enter') finish(true);
+            };
+            yes.addEventListener('click', () => finish(true));
+            no.addEventListener('click', () => finish(false));
+            overlay.addEventListener('click', event => { if (event.target === overlay) finish(false); });
+            document.addEventListener('keydown', onKeyDown);
+            yes.focus();
+        });
+    }
+
+    async function networkSaveInvoice(e) {
         e.preventDefault();
         let customer = networkCustomers().find(c => c.id === $('networkInvoiceCustomer').value);
         if (!customer) {
@@ -1111,6 +1204,10 @@ body.modal-open{overflow:hidden}
         const editId = $('networkInvoiceEditId').value;
         const invoice = editId ? networkInvoices().find(x => x.id === editId) : null;
         if (editId && !invoice) return toast('الفاتورة المطلوب تعديلها غير موجودة');
+        const confirmationMessage = invoice
+            ? `هل أنت متأكد من حفظ التعديلات على الفاتورة رقم ${invoice.no}؟`
+            : `هل أنت متأكد من حفظ الفاتورة للعميل ${customer.name} بمبلغ ${amount.toFixed(2)} جنيه؟`;
+        if (!(await showSaveConfirmation(confirmationMessage, invoice ? 'تأكيد تعديل الفاتورة' : 'تأكيد حفظ الفاتورة'))) return;
         const record = invoice || { id: uid('ninv'), no: networkNextInvoiceNo() };
         const before = invoice ? JSON.parse(JSON.stringify(invoice)) : null;
         Object.assign(record, {
@@ -1123,6 +1220,7 @@ body.modal-open{overflow:hidden}
         networkLogChange('فاتورة', invoice ? 'تعديل' : 'إضافة', record, before, record);
         networkUpsertInvoiceTransaction(record);
         save(['network_invoices', 'network_treasury_transactions', 'network_activity_log']);
+        toast(invoice ? `تم حفظ تعديلات الفاتورة رقم ${record.no} بنجاح` : `تم حفظ الفاتورة رقم ${record.no} بنجاح`);
         networkResetInvoiceForm();
     }
     function networkEditInvoice(id) {
@@ -1285,12 +1383,16 @@ body.modal-open{overflow:hidden}
             source: 'مصروف', sourceKey: key, documentNo: String(expense.no)
         });
     }
-    function networkSaveExpense(e) {
+    async function networkSaveExpense(e) {
         e.preventDefault();
         const amount = r2(num($('networkExpenseAmount').value));
         if (amount <= 0) return toast('أدخل مبلغ مصروف صحيحاً');
         const category = $('networkExpenseCategory').value;
         const id = $('networkExpenseEditId').value;
+        const confirmationMessage = id
+            ? 'هل أنت متأكد من حفظ التعديلات على هذا المصروف؟'
+            : `هل أنت متأكد من حفظ المصروف ضمن تصنيف «${category}» بمبلغ ${amount.toFixed(2)} جنيه؟`;
+        if (!(await showSaveConfirmation(confirmationMessage, id ? 'تأكيد تعديل المصروف' : 'تأكيد حفظ المصروف'))) return;
         if (id) {
             const expense = networkExpenses().find(x => x.id === id);
             if (!expense) return;
@@ -1306,6 +1408,7 @@ body.modal-open{overflow:hidden}
             networkUpsertExpenseTransaction(expense);
         }
         save(['network_expenses', 'network_treasury_transactions', 'network_activity_log']);
+        toast(id ? 'تم حفظ تعديلات المصروف بنجاح' : 'تم حفظ المصروف بنجاح');
         networkResetExpenseForm();
         networkFilterExpenses();
     }
@@ -1403,11 +1506,13 @@ body.modal-open{overflow:hidden}
         const bounds = networkPeriodBounds(period);
         const inPeriod = item => {
             if (!bounds) return true;
-            const [start, end] = bounds, date = new Date(item.date);
-            return date >= start && date <= end;
+            const raw = String(item.date || '').slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
+            const date = new Date(raw + 'T12:00:00');
+            return date >= bounds[0] && date <= bounds[1];
         };
-        const invoices = networkInvoices().filter(inPeriod);
-        const expenses = networkExpenses().filter(inPeriod);
+        const invoices = networkInvoices().filter(inPeriod).slice().sort((a,b) => ts(b.date)-ts(a.date) || num(b.no)-num(a.no));
+        const expenses = networkExpenses().filter(inPeriod).slice().sort((a,b) => ts(b.date)-ts(a.date) || num(b.no)-num(a.no));
         const sales = sum(invoices, x => num(x.amount)), expenseTotal = sum(expenses, x => num(x.amount));
         const profit = r2(sales - expenseTotal), balance = networkTreasuryBalance();
         $('networkKpiSales').textContent = formatNum(sales);
@@ -1418,6 +1523,63 @@ body.modal-open{overflow:hidden}
         $('networkKpiCustomers').textContent = networkCustomers().filter(c => !c.deleted).length;
         $('networkKpiTreasury').textContent = formatNum(balance) + ' ج.م';
         networkSetAmountTone($('networkKpiTreasury'), balance);
+
+        if ($('networkProfitCompareChart') && $('networkProfitCategoriesChart')) {
+            const scale = Math.max(sales, expenseTotal, 1);
+            $('networkProfitInvoicesCount').textContent = `${invoices.length} فاتورة`;
+            $('networkProfitExpensesCount').textContent = `${expenses.length} مصروف`;
+            $('networkProfitSalesTotal').textContent = formatNum(sales) + ' ج.م';
+            $('networkProfitExpensesTotal').textContent = formatNum(expenseTotal) + ' ج.م';
+
+            // رسم أعمدة فعلي بمحور رأسي وخطوط إرشادية وقيم واضحة.
+            const maxValue = Math.max(sales, expenseTotal, 1);
+            const chartTop = 22, chartBottom = 188, chartHeight = chartBottom - chartTop;
+            const grid = [0, .25, .5, .75, 1].map(r => {
+                const y = chartBottom - chartHeight * r;
+                const value = maxValue * r;
+                return `<line x1="66" y1="${y}" x2="500" y2="${y}" stroke="#334155" stroke-width="1" stroke-dasharray="3 5"/><text x="57" y="${y+4}" text-anchor="end" fill="#94a3b8" font-size="10">${formatNum(value)}</text>`;
+            }).join('');
+            const bar = (x, value, color, label) => {
+                const h = Math.max(value > 0 ? 3 : 0, value / maxValue * chartHeight);
+                const y = chartBottom - h;
+                return `<rect x="${x}" y="${y}" width="92" height="${h}" rx="8" fill="${color}" opacity=".92"><title>${label}: ${formatNum(value)} ج.م</title></rect><text x="${x+46}" y="${Math.max(14,y-8)}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">${formatNum(value)}</text><text x="${x+46}" y="214" text-anchor="middle" fill="#cbd5e1" font-size="12">${label}</text>`;
+            };
+            $('networkProfitCompareChart').innerHTML = `<svg viewBox="0 0 540 232" width="100%" height="250" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${grid}${bar(170,sales,'#34d399','الإيرادات')}${bar(320,expenseTotal,'#fb7185','المصروفات')}<text x="282" y="230" text-anchor="middle" fill="#64748b" font-size="9">القيم بالجنيه المصري</text></svg>`;
+
+            const grouped = {};
+            expenses.forEach(x => { const name = String(x.category || 'بدون تصنيف'); grouped[name] = (grouped[name] || 0) + num(x.amount); });
+            const categories = Object.entries(grouped).sort((a,b) => b[1]-a[1]);
+            const palette = ['#38bdf8','#a78bfa','#fb7185','#34d399','#f59e0b','#f472b6','#60a5fa','#2dd4bf'];
+            if (categories.length && expenseTotal > 0) {
+                // مخطط دائري كامل (Pie) مقسم حسب أسماء تصنيفات المصروفات الفعلية.
+                const cx = 110, cy = 110, radius = 92;
+                let angle = -Math.PI / 2;
+                const polar = a => [cx + radius * Math.cos(a), cy + radius * Math.sin(a)];
+                const segments = categories.map(([name,value],i) => {
+                    const fraction = value / expenseTotal;
+                    const sweep = fraction * Math.PI * 2;
+                    let path;
+                    if (fraction >= 0.999999) {
+                        path = `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${palette[i%palette.length]}"/>`;
+                    } else {
+                        const [sx,sy] = polar(angle);
+                        const [ex,ey] = polar(angle + sweep);
+                        const large = sweep > Math.PI ? 1 : 0;
+                        path = `<path d="M ${cx} ${cy} L ${sx} ${sy} A ${radius} ${radius} 0 ${large} 1 ${ex} ${ey} Z" fill="${palette[i%palette.length]}" stroke="#0f172a" stroke-width="2"><title>${esc(name)}: ${formatNum(value)} ج.م (${(fraction*100).toFixed(1)}%)</title></path>`;
+                    }
+                    angle += sweep;
+                    return path;
+                }).join('');
+                const legend = categories.map(([name,value],i) => `<div class="flex items-center justify-between gap-3 text-xs py-2 border-b border-slate-800 last:border-0"><span class="flex items-center gap-2 min-w-0 text-slate-300"><i class="w-3 h-3 rounded-sm shrink-0" style="background:${palette[i%palette.length]}"></i><span class="truncate">${esc(name)}</span></span><span class="font-mono whitespace-nowrap text-slate-200">${(value/expenseTotal*100).toFixed(1)}% · ${formatNum(value)} ج.م</span></div>`).join('');
+                $('networkProfitCategoriesChart').innerHTML = `<div class="shrink-0"><svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="رسم دائري يوضح توزيع المصروفات على ${categories.length} تصنيف">${segments}</svg><p class="text-center text-xs text-slate-400 mt-1">${categories.length} تصنيف · ${formatNum(expenseTotal)} ج.م</p></div><div class="w-full min-w-0 space-y-0">${legend}</div>`;
+            } else {
+                $('networkProfitCategoriesChart').innerHTML = '<div class="text-center text-sm text-slate-500 py-8">لا توجد مصروفات خلال الفترة لعرض الرسم البياني</div>';
+            }
+            $('networkProfitReportNet').textContent = formatNum(profit) + ' ج.م';
+            networkSetAmountTone($('networkProfitReportNet'), profit);
+            const range = period === 'all' ? 'كل الفترات' : period === 'today' ? 'اليوم' : period === 'week' ? 'هذا الأسبوع' : period === 'month' ? 'هذا الشهر' : `${$('networkProfitFrom').value || '—'} إلى ${$('networkProfitTo').value || '—'}`;
+            $('networkProfitRangeLabel').textContent = `التقرير: ${range}`;
+        }
     }
     function networkSwitchTab(tab) {
         document.querySelectorAll('.network-tab-content').forEach(el => el.classList.add('hidden'));
@@ -1430,15 +1592,29 @@ body.modal-open{overflow:hidden}
     }
     function networkOpenShortcut(type) {
         const invoice = type === 'invoice';
+
+        // انتقل أولاً إلى القسم الرئيسي للشبكة، ثم إلى التبويب الداخلي المطلوب.
+        // كان الاختصار يغيّر التبويب الداخلي فقط، لذلك يظل مخفياً إذا كان المستخدم في قسم آخر.
+        switchTab('network');
         networkSwitchTab(invoice ? 'network-sales' : 'network-expenses');
-        if (invoice) {
-            networkResetInvoiceForm();
-            $('networkInvoiceForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            $('networkInvoiceCustomerSearch').focus({ preventScroll: true });
+
+        const form = $(invoice ? 'networkInvoiceForm' : 'networkExpenseForm');
+        const focusField = $(invoice ? 'networkInvoiceCustomerSearch' : 'networkExpenseDate');
+
+        if (invoice) networkResetInvoiceForm();
+        else networkResetExpenseForm();
+
+        // انتظر تحديث العرض حتى يصبح النموذج ظاهراً قبل التمرير والتركيز عليه.
+        const revealForm = () => {
+            if (!form || form.closest('.tab-content')?.classList.contains('hidden') ||
+                form.closest('.network-tab-content')?.classList.contains('hidden')) return;
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (focusField) focusField.focus({ preventScroll: true });
+        };
+        if (typeof window.requestAnimationFrame === 'function') {
+            window.requestAnimationFrame(revealForm);
         } else {
-            networkResetExpenseForm();
-            $('networkExpenseForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            $('networkExpenseDate').focus({ preventScroll: true });
+            setTimeout(revealForm, 0);
         }
     }
     // ---------- الحسابات (نفس معادلات الإكسل) ----------
@@ -2001,7 +2177,7 @@ body.modal-open{overflow:hidden}
         const legacyNetworkTabs = { devices: 'network-devices', we: 'network-we' };
         const outerTab = legacyNetworkTabs[saved] ? 'network' : saved;
         const savedNetworkTab = legacyNetworkTabs[saved] || LS.get('network_tab');
-        networkSwitchTab(savedNetworkTab && $(savedNetworkTab) ? savedNetworkTab : 'network-sales');
+        networkSwitchTab(savedNetworkTab && $(savedNetworkTab)?.classList.contains('network-tab-content') ? savedNetworkTab : 'network-sales');
         switchTab(outerTab && $('content-' + outerTab) ? outerTab : 'snapshots'); resetSnapForm(); renderAllViews();
         fitHeader(); window.addEventListener('resize', fitHeader); window.addEventListener('orientationchange', fitHeader);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeader);
