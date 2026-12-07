@@ -381,6 +381,21 @@ main.safe{padding-bottom:1.5rem}
 body.modal-open{overflow:hidden}
 #modalBox{max-height:90vh;max-height:90dvh}
 
+/* نافذة تأكيد الحفظ: بنفس الهوية الداكنة واللون الأخضر، وفي منتصف الشاشة على كل الأجهزة */
+.save-confirm-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(2,6,23,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:saveConfirmFade .16s ease-out}
+.save-confirm-box{width:min(100%,26rem);margin:auto;background:#1e293b;border:1px solid #475569;border-radius:1.15rem;box-shadow:0 24px 70px rgba(0,0,0,.48);padding:1.35rem;text-align:right;animation:saveConfirmPop .18s ease-out}
+.save-confirm-icon{width:3rem;height:3rem;display:flex;align-items:center;justify-content:center;margin:0 auto .85rem;border-radius:1rem;background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.28);color:#4ade80;font-size:1.25rem}
+.save-confirm-title{color:#f8fafc;font-size:1.05rem;font-weight:800;text-align:center;margin-bottom:.55rem}
+.save-confirm-message{color:#cbd5e1;font-size:.9rem;line-height:1.8;text-align:center;white-space:pre-line;margin-bottom:1.25rem}
+.save-confirm-actions{display:flex;gap:.65rem}
+.save-confirm-actions button{flex:1;min-height:2.8rem;border-radius:.75rem;font-size:.88rem;font-weight:700;transition:background .15s,transform .15s}
+.save-confirm-yes{background:#16a34a;color:white;border:1px solid #22c55e}
+.save-confirm-yes:hover{background:#15803d}
+.save-confirm-no{background:#334155;color:#e2e8f0;border:1px solid #475569}
+.save-confirm-no:hover{background:#475569}
+.save-confirm-actions button:active{transform:scale(.98)}
+@keyframes saveConfirmFade{from{opacity:0}to{opacity:1}}
+@keyframes saveConfirmPop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom));z-index:60;max-width:90vw;background:#1e293b;border:1px solid #475569;color:#fff;padding:.6rem 1rem;border-radius:.75rem;font-size:.85rem;line-height:1.4;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 
@@ -1129,7 +1144,49 @@ body.modal-open{overflow:hidden}
             source: 'فاتورة', sourceKey: key, documentNo: String(invoice.no)
         }));
     }
-    function networkSaveInvoice(e) {
+    function showSaveConfirmation(message, title = 'تأكيد الحفظ') {
+        return new Promise(resolve => {
+            const overlay = document.createElement('div');
+            overlay.className = 'save-confirm-overlay';
+            overlay.setAttribute('role', 'presentation');
+            overlay.innerHTML = `
+                <section class="save-confirm-box" role="dialog" aria-modal="true" aria-labelledby="saveConfirmTitle" aria-describedby="saveConfirmMessage">
+                    <div class="save-confirm-icon"><i class="fa-solid fa-circle-question"></i></div>
+                    <h3 id="saveConfirmTitle" class="save-confirm-title">${esc(title)}</h3>
+                    <p id="saveConfirmMessage" class="save-confirm-message">${esc(message)}</p>
+                    <div class="save-confirm-actions">
+                        <button type="button" class="save-confirm-yes">موافق، احفظ</button>
+                        <button type="button" class="save-confirm-no">إلغاء</button>
+                    </div>
+                </section>`;
+            document.body.appendChild(overlay);
+            document.body.classList.add('modal-open');
+            const yes = overlay.querySelector('.save-confirm-yes');
+            const no = overlay.querySelector('.save-confirm-no');
+            let finished = false;
+            const finish = value => {
+                if (finished) return;
+                finished = true;
+                document.removeEventListener('keydown', onKeyDown);
+                overlay.remove();
+                if (!document.getElementById('modal') || document.getElementById('modal').classList.contains('hidden')) {
+                    document.body.classList.remove('modal-open');
+                }
+                resolve(value);
+            };
+            const onKeyDown = event => {
+                if (event.key === 'Escape') finish(false);
+                if (event.key === 'Enter') finish(true);
+            };
+            yes.addEventListener('click', () => finish(true));
+            no.addEventListener('click', () => finish(false));
+            overlay.addEventListener('click', event => { if (event.target === overlay) finish(false); });
+            document.addEventListener('keydown', onKeyDown);
+            yes.focus();
+        });
+    }
+
+    async function networkSaveInvoice(e) {
         e.preventDefault();
         let customer = networkCustomers().find(c => c.id === $('networkInvoiceCustomer').value);
         if (!customer) {
@@ -1147,6 +1204,10 @@ body.modal-open{overflow:hidden}
         const editId = $('networkInvoiceEditId').value;
         const invoice = editId ? networkInvoices().find(x => x.id === editId) : null;
         if (editId && !invoice) return toast('الفاتورة المطلوب تعديلها غير موجودة');
+        const confirmationMessage = invoice
+            ? `هل أنت متأكد من حفظ التعديلات على الفاتورة رقم ${invoice.no}؟`
+            : `هل أنت متأكد من حفظ الفاتورة للعميل ${customer.name} بمبلغ ${amount.toFixed(2)} جنيه؟`;
+        if (!(await showSaveConfirmation(confirmationMessage, invoice ? 'تأكيد تعديل الفاتورة' : 'تأكيد حفظ الفاتورة'))) return;
         const record = invoice || { id: uid('ninv'), no: networkNextInvoiceNo() };
         const before = invoice ? JSON.parse(JSON.stringify(invoice)) : null;
         Object.assign(record, {
@@ -1159,6 +1220,7 @@ body.modal-open{overflow:hidden}
         networkLogChange('فاتورة', invoice ? 'تعديل' : 'إضافة', record, before, record);
         networkUpsertInvoiceTransaction(record);
         save(['network_invoices', 'network_treasury_transactions', 'network_activity_log']);
+        toast(invoice ? `تم حفظ تعديلات الفاتورة رقم ${record.no} بنجاح` : `تم حفظ الفاتورة رقم ${record.no} بنجاح`);
         networkResetInvoiceForm();
     }
     function networkEditInvoice(id) {
@@ -1321,12 +1383,16 @@ body.modal-open{overflow:hidden}
             source: 'مصروف', sourceKey: key, documentNo: String(expense.no)
         });
     }
-    function networkSaveExpense(e) {
+    async function networkSaveExpense(e) {
         e.preventDefault();
         const amount = r2(num($('networkExpenseAmount').value));
         if (amount <= 0) return toast('أدخل مبلغ مصروف صحيحاً');
         const category = $('networkExpenseCategory').value;
         const id = $('networkExpenseEditId').value;
+        const confirmationMessage = id
+            ? 'هل أنت متأكد من حفظ التعديلات على هذا المصروف؟'
+            : `هل أنت متأكد من حفظ المصروف ضمن تصنيف «${category}» بمبلغ ${amount.toFixed(2)} جنيه؟`;
+        if (!(await showSaveConfirmation(confirmationMessage, id ? 'تأكيد تعديل المصروف' : 'تأكيد حفظ المصروف'))) return;
         if (id) {
             const expense = networkExpenses().find(x => x.id === id);
             if (!expense) return;
@@ -1342,6 +1408,7 @@ body.modal-open{overflow:hidden}
             networkUpsertExpenseTransaction(expense);
         }
         save(['network_expenses', 'network_treasury_transactions', 'network_activity_log']);
+        toast(id ? 'تم حفظ تعديلات المصروف بنجاح' : 'تم حفظ المصروف بنجاح');
         networkResetExpenseForm();
         networkFilterExpenses();
     }
