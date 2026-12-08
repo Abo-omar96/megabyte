@@ -328,7 +328,14 @@ footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
 /* أزرار الفاتورة والمصروف: مثبتة أعلى البرنامج أسفل اسم النظام */
 .global-network-actions{position:relative;z-index:41;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.55rem;width:100%;max-width:80rem;margin:0 auto;padding:0 max(1rem,env(safe-area-inset-left)) .7rem max(1rem,env(safe-area-inset-right));background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .global-network-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:2.55rem;padding:.6rem 1rem}
+.global-network-treasury{display:inline-flex;align-items:center;gap:.55rem;min-height:2.55rem;padding:.35rem .8rem;border:1px solid rgba(52,211,153,.38);border-radius:.85rem;background:linear-gradient(135deg,rgba(6,78,59,.58),rgba(15,23,42,.96));box-shadow:0 4px 14px rgba(16,185,129,.10),inset 0 1px 0 rgba(255,255,255,.05);transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;white-space:nowrap}
+.global-network-treasury:hover{border-color:rgba(74,222,128,.75);box-shadow:0 6px 18px rgba(16,185,129,.2),inset 0 1px 0 rgba(255,255,255,.07);transform:translateY(-1px)}
+.global-network-treasury-icon{width:2rem;height:2rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:.65rem;background:rgba(16,185,129,.18);color:#6ee7b7;font-size:1rem}
+.global-network-treasury-info{display:flex;flex-direction:column;gap:.05rem;line-height:1.2}
+.global-network-treasury-label{font-size:.66rem;color:#a7f3d0;font-weight:600}
+.global-network-treasury-value{font-size:.9rem;color:#ecfdf5;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
 main.safe{padding-bottom:1.5rem}
+@media(max-width:520px){.global-network-actions{align-items:stretch}.global-network-treasury{flex:1 1 100%;justify-content:center;min-height:2.35rem;padding:.3rem .6rem}.global-network-treasury-icon{width:1.8rem;height:1.8rem}.global-network-treasury-info{flex-direction:row;align-items:center;gap:.45rem}.global-network-treasury-label{font-size:.7rem}.global-network-treasury-value{font-size:.82rem}}
 @media(max-width:420px){.global-network-actions{gap:.4rem;padding-bottom:.6rem}.global-network-actions button{flex:1 1 auto;padding:.58rem .65rem;font-size:.75rem;min-height:2.4rem}}
 @media print{.global-network-actions{display:none!important}main.safe{padding-bottom:1rem}}
 
@@ -455,6 +462,13 @@ body.modal-open{overflow:hidden}
         <div id="globalNetworkActions" class="global-network-actions no-print" role="group" aria-label="إجراءات الشبكة السريعة">
             <button type="button" data-network-shortcut="invoice" title="إضافة فاتورة جديدة" aria-label="إضافة فاتورة جديدة" class="bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-150 shadow-lg hover:shadow-xl"><i class="fa-solid fa-plus ml-1" aria-hidden="true"></i> فاتورة جديدة</button>
             <button type="button" data-network-shortcut="expense" title="إضافة مصروف جديد" aria-label="إضافة مصروف جديد" class="bg-rose-600 hover:bg-rose-500 active:bg-rose-700 ring-1 ring-rose-400/30 shadow-lg shadow-rose-950/30 hover:shadow-xl text-white rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-150"><i class="fa-solid fa-arrow-trend-down ml-1" aria-hidden="true"></i> مصروف جديد</button>
+            <div id="globalNetworkTreasury" class="global-network-treasury" role="status" aria-live="polite" title="الرصيد الحالي لخزينة الشبكة">
+                <span class="global-network-treasury-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+                <span class="global-network-treasury-info">
+                    <span class="global-network-treasury-label">رصيد خزينة الشبكة</span>
+                    <strong id="globalNetworkTreasuryBalance" class="global-network-treasury-value">0 ج.م</strong>
+                </span>
+            </div>
         </div>
     </header>
 
@@ -1462,6 +1476,11 @@ body.modal-open{overflow:hidden}
         const balance = networkTreasuryBalance();
         $('networkTreasuryBalance').textContent = formatNum(balance) + ' ج.م';
         networkSetAmountTone($('networkTreasuryBalance'), balance);
+        const headerBalance = $('globalNetworkTreasuryBalance');
+        if (headerBalance) {
+            headerBalance.textContent = formatNum(balance) + ' ج.م';
+            headerBalance.style.color = balance > 0 ? '#6ee7b7' : balance < 0 ? '#fca5a5' : '#e2e8f0';
+        }
         const items = networkTransactions().slice().sort((a,b) => ts(b.date)-ts(a.date) || num(b.no)-num(a.no));
         $('networkTransactionsBody').innerHTML = items.map(t => {
             const positive = t.type === 'قبض' || t.type === 'إيداع';
