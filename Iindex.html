@@ -865,7 +865,7 @@ body.modal-open{overflow:hidden}
         document.getElementById('roomIdInput').value = roomId;
         if (unsubscribe) { unsubscribe(); unsubscribe = null; }
         window.setStatus('wait', 'جاري الاتصال...');
-        unsubscribe = onValue(ref(db, 'rooms/' + roomId), (snap) => {
+        unsubscribe = onValue(ref(db, 'rooms/' + roomId), async (snap) => {
             const data = snap.val();
             const linked = LS.get('app_linked_room');
             if (!data) {
@@ -874,7 +874,7 @@ body.modal-open{overflow:hidden}
                 const incoming = {};
                 window.SECTIONS.forEach(s => { incoming[s] = window.normSection(s, data[s]); });
                 if (linked !== roomId && window.localHasData()) {
-                    const useCloud = confirm('هذه الغرفة فيها بيانات سحابية، وجهازك فيه بيانات محلية.\n\nموافق = استخدام بيانات السحابة (تُستبدل بيانات الجهاز)\nإلغاء = رفع بيانات هذا الجهاز مكان بيانات السحابة');
+                    const useCloud = await window.showAppConfirmation('هذه الغرفة فيها بيانات سحابية، وجهازك فيه بيانات محلية.\n\nموافق = استخدام بيانات السحابة (تُستبدل بيانات الجهاز)\nإلغاء = رفع بيانات هذا الجهاز مكان بيانات السحابة', 'اختيار مصدر البيانات', 'استخدام بيانات السحابة');
                     if (!useCloud) { LS.set('app_linked_room', roomId); window.pushSections(window.SECTIONS); window.setStatus('ok', 'متصل سحابياً'); return; }
                 }
                 window.appData = incoming;
@@ -1012,6 +1012,11 @@ body.modal-open{overflow:hidden}
     function networkNextInvoiceNo() {
         return 1 + networkInvoices().reduce((m, x) => Math.max(m, num(x.no)), 0);
     }
+    function showSaveConfirmation(message, title = 'تأكيد الحفظ') {
+        return showAppConfirmation(message, title, 'موافق، احفظ');
+    }
+    window.showAppConfirmation = showAppConfirmation;
+
     function networkResetInvoiceForm() {
         $('networkInvoiceEditId').value = '';
         $('networkInvoiceNo').value = networkNextInvoiceNo();
@@ -1144,7 +1149,7 @@ body.modal-open{overflow:hidden}
             source: 'فاتورة', sourceKey: key, documentNo: String(invoice.no)
         }));
     }
-    function showSaveConfirmation(message, title = 'تأكيد الحفظ') {
+    function showAppConfirmation(message, title = 'تأكيد العملية', confirmText = 'موافق، متابعة') {
         return new Promise(resolve => {
             const overlay = document.createElement('div');
             overlay.className = 'save-confirm-overlay';
@@ -1155,7 +1160,7 @@ body.modal-open{overflow:hidden}
                     <h3 id="saveConfirmTitle" class="save-confirm-title">${esc(title)}</h3>
                     <p id="saveConfirmMessage" class="save-confirm-message">${esc(message)}</p>
                     <div class="save-confirm-actions">
-                        <button type="button" class="save-confirm-yes">موافق، احفظ</button>
+                        <button type="button" class="save-confirm-yes">${esc(confirmText)}</button>
                         <button type="button" class="save-confirm-no">إلغاء</button>
                     </div>
                 </section>`;
@@ -1235,10 +1240,10 @@ body.modal-open{overflow:hidden}
         $('networkInvoiceCancel').classList.remove('hidden');
         $('networkInvoiceForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    function networkDeleteInvoice(id) {
+    async function networkDeleteInvoice(id) {
         const invoice = networkInvoices().find(x => x.id === id);
         if (!invoice) return;
-        if (!confirm(`تأكيد حذف الفاتورة رقم ${invoice.no} وعكس حركة القبض المرتبطة بها من خزينة الشبكة؟`)) return;
+        if (!(await showAppConfirmation(`تأكيد حذف الفاتورة رقم ${invoice.no} وعكس حركة القبض المرتبطة بها من خزينة الشبكة؟`, 'حذف فاتورة', 'نعم، احذف'))) return;
         networkLogChange('فاتورة', 'حذف', invoice, invoice, null);
         D().network_invoices = networkInvoices().filter(x => x.id !== id);
         D().network_treasury_transactions = networkTransactions().filter(t => t.sourceKey !== 'invoice:' + id);
@@ -1272,7 +1277,7 @@ body.modal-open{overflow:hidden}
             '<tr><td colspan="7" class="p-6 text-center text-slate-500">لا توجد فواتير مطابقة</td></tr>';
         $('networkInvoicesCount').textContent = `عرض ${items.length} من ${networkInvoices().length} فاتورة`;
     }
-    function networkSaveCustomer(e) {
+    async function networkSaveCustomer(e) {
         e.preventDefault();
         const id = $('networkCustomerEditId').value;
         const name = $('networkCustomerName').value.trim(), phone = $('networkCustomerPhone').value.trim(), ip = $('networkCustomerIp').value.trim();
@@ -1280,7 +1285,7 @@ body.modal-open{overflow:hidden}
         const exact = networkCustomers().find(c => c.id !== id && String(c.name || '').trim() === name && String(c.phone || '').trim() === phone && String(c.ip || '').trim() === ip);
         if (exact) return toast('عميل بهذه البيانات مسجل بالفعل');
         const conflict = networkCustomers().find(c => c.id !== id && ((phone && String(c.phone || '').trim() === phone) || (ip && String(c.ip || '').trim() === ip)));
-        if (conflict && !confirm('يوجد عميل مسجل بنفس الموبايل أو عنوان IP. هل تؤكد أن هذا عميل مختلف؟')) return;
+        if (conflict && !(await showAppConfirmation('يوجد عميل مسجل بنفس الموبايل أو عنوان IP. هل تؤكد أن هذا عميل مختلف؟', 'تنبيه تكرار بيانات', 'نعم، عميل مختلف'))) return;
         if (id) {
             const c = networkCustomers().find(x => x.id === id);
             if (c) Object.assign(c, { name, phone, ip });
@@ -1319,7 +1324,7 @@ body.modal-open{overflow:hidden}
         networkFilterCustomers();
     }
 
-    function networkImportCustomers(file) {
+    async function networkImportCustomers(file) {
         if (!file) return;
         withXlsx(async () => {
             try {
@@ -1338,7 +1343,7 @@ body.modal-open{overflow:hidden}
                     imported.push({ id: uid('ncust'), name, phone, ip, createdAt: nowLocal(), deleted: false });
                 });
                 if (!imported.length) return toast('تعذر العثور على عملاء في ورقة الإكسل');
-                if (!confirm(`سيتم استيراد ${imported.length} عميل/عميلة إلى قسم الشبكة. متابعة؟`)) return;
+                if (!(await showAppConfirmation(`سيتم استيراد ${imported.length} عميل/عميلة إلى قسم الشبكة. متابعة؟`, 'تأكيد استيراد العملاء', 'نعم، استورد'))) return;
 
                 let added = 0, updated = 0;
                 imported.forEach(incoming => {
@@ -2000,7 +2005,7 @@ body.modal-open{overflow:hidden}
     }
 
     // ---------- الأحداث ----------
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', async (e) => {
         if (e.target === $('modal')) return closeModal();
         const networkShortcut = e.target.closest('[data-network-shortcut]');
         if (networkShortcut) return networkOpenShortcut(networkShortcut.dataset.networkShortcut);
@@ -2029,10 +2034,10 @@ body.modal-open{overflow:hidden}
         const id = el.dataset.id, ent = el.dataset.ent;
         switch (el.dataset.act) {
             case 'crudEdit': crudEdit(ent, id); break;
-            case 'crudDel': if (confirm('تأكيد الحذف؟')) { D()[ent] = D()[ent].filter(x => x.id !== id); save([ent]); } break;
+            case 'crudDel': if (await showAppConfirmation('تأكيد حذف هذا السجل نهائياً؟', 'تأكيد الحذف', 'نعم، احذف')) { D()[ent] = D()[ent].filter(x => x.id !== id); save([ent]); } break;
             case 'crudCancel': crudReset(ent); break;
             case 'editSnap': editSnapshot(id); break;
-            case 'delSnap': if (confirm('تأكيد حذف اللقطة؟')) { D().snapshots = D().snapshots.filter(s => s.id !== id); save(['snapshots']); } break;
+            case 'delSnap': if (await showAppConfirmation('تأكيد حذف هذه اللقطة؟', 'حذف لقطة', 'نعم، احذف')) { D().snapshots = D().snapshots.filter(s => s.id !== id); save(['snapshots']); } break;
             case 'snapCancel': resetSnapForm(); break;
             case 'custOpen': openCustomer(id); break;
             case 'modalClose': closeModal(); break;
@@ -2040,7 +2045,7 @@ body.modal-open{overflow:hidden}
             case 'exportAll': exportAll(); break;
             case 'exportJson': exportJson(); break;
             case 'importJson': $('jsonFile').click(); break;
-            case 'importSeed': if (SEED && confirm('سيتم استبدال كل البيانات الحالية في البرنامج (وفي السحابة) ببيانات ملف الإكسل. متابعة؟')) importData(JSON.parse(JSON.stringify(SEED))); break;
+            case 'importSeed': if (SEED && await showAppConfirmation('سيتم استبدال كل البيانات الحالية في البرنامج (وفي السحابة) ببيانات ملف الإكسل. متابعة؟', 'استبدال بيانات البرنامج', 'نعم، استبدل البيانات')) importData(JSON.parse(JSON.stringify(SEED))); break;
             case 'useK': if (window._pp) { D().settings.partnerProfit = r2(window._pp.kSum); save(['settings']); } break;
             case 'useDelta': if (window._pp) { D().settings.partnerProfit = r2(window._pp.delta); save(['settings']); } break;
             case 'networkInvoiceDetail': {
@@ -2065,7 +2070,7 @@ body.modal-open{overflow:hidden}
             }
             case 'networkCustomerDelete': {
                 if (networkInvoices().some(x => x.customerId === id)) return toast('لا يمكن حذف عميل له فواتير تاريخية');
-                if (confirm('تأكيد حذف عميل الشبكة؟')) { const c = networkCustomers().find(x => x.id === id); if (c) c.deleted = true; save(['network_customers']); }
+                if (await showAppConfirmation('تأكيد حذف عميل الشبكة؟', 'حذف عميل', 'نعم، احذف')) { const c = networkCustomers().find(x => x.id === id); if (c) c.deleted = true; save(['network_customers']); }
                 break;
             }
             case 'networkCustomerInvoices': networkCustomerInvoiceModal(id); break;
@@ -2077,7 +2082,7 @@ body.modal-open{overflow:hidden}
                 }
                 break;
             }
-            case 'networkExpenseDelete': if (confirm('تأكيد حذف المصروف وعكس حركة خزينة الشبكة؟')) {
+            case 'networkExpenseDelete': if (await showAppConfirmation('تأكيد حذف المصروف وعكس حركة خزينة الشبكة؟', 'حذف مصروف', 'نعم، احذف')) {
                 const deletedExpense = networkExpenses().find(x => x.id === id);
                 if (deletedExpense) networkLogChange('مصروف', 'حذف', deletedExpense, deletedExpense, null);
                 D().network_expenses = networkExpenses().filter(x => x.id !== id);
@@ -2121,9 +2126,9 @@ body.modal-open{overflow:hidden}
         }
         if (el.id === 'jsonFile' && el.files[0]) {
             const rd = new FileReader();
-            rd.onload = () => { try { const o = JSON.parse(rd.result); const networkTxCount = Array.isArray(o.network_treasury_transactions) ? o.network_treasury_transactions.length : 0;
+            rd.onload = async () => { try { const o = JSON.parse(rd.result); const networkTxCount = Array.isArray(o.network_treasury_transactions) ? o.network_treasury_transactions.length : 0;
                 const message = networkTxCount ? 'سيتم استبدال البيانات الحالية بالنسخة الاحتياطية، وتشمل استعادة حركات خزينة الشبكة التاريخية (' + networkTxCount + ' حركة). هل توافق؟' : 'سيتم استبدال البيانات الحالية بالنسخة الاحتياطية. متابعة؟';
-                if (confirm(message)) importData(o);
+                if (await showAppConfirmation(message, 'استعادة نسخة احتياطية', 'نعم، استعد النسخة')) importData(o);
             } catch (err) { alert('الملف غير صالح'); } el.value = ''; };
             rd.readAsText(el.files[0]);
         }
@@ -2163,10 +2168,10 @@ body.modal-open{overflow:hidden}
             networkCategories().push({ id: uid('nc'), name });
             $('networkCategoryName').value = ''; save(['network_expense_categories']); networkRenderCategories();
         });
-        $('networkSaveOpening').addEventListener('click', () => {
+        $('networkSaveOpening').addEventListener('click', async () => {
             const amount = r2(num($('networkOpeningBalance').value));
             if (amount < 0) return toast('الرصيد الافتتاحي لا يمكن أن يكون بالسالب');
-            if (!confirm('تأكيد تحديد الرصيد الافتتاحي لخزينة الشبكة؟')) return;
+            if (!(await showAppConfirmation('تأكيد تحديد الرصيد الافتتاحي لخزينة الشبكة؟', 'تأكيد الرصيد الافتتاحي', 'نعم، احفظ الرصيد'))) return;
             networkTreasury().openingBalance = amount;
             save(['network_treasury']); networkRenderTreasury(); networkRenderProfit();
         });
