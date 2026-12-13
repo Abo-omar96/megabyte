@@ -538,7 +538,7 @@ body.modal-open{overflow:hidden}
             <div class="bg-slate-800 border border-slate-700/80 p-3 sm:p-5 rounded-2xl">
                 <p class="text-xs text-slate-400 font-medium">رصيد خزينة الشبكة</p>
                 <h3 id="networkKpiTreasury" class="kpi-num font-bold mt-2 font-mono">0 ج.م</h3>
-                <p class="text-[11px] text-slate-500 mt-2">الرصيد الحالي، ولا يساوي صافي الربح</p>
+                <p class="text-[11px] text-slate-500 mt-2">إجمالي المبيعات ناقص إجمالي المصروفات</p>
             </div>
             <div class="col-span-full flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
                 <p class="text-xs text-slate-500">
@@ -1018,10 +1018,10 @@ body.modal-open{overflow:hidden}
     const networkTreasury = () => D().network_treasury[0] || (D().network_treasury[0] = { id: 'network-main', name: 'خزينة الشبكة', openingBalance: 0 });
     let networkCustomerIpSort = '';
     const networkOpeningBalance = () => num(networkTreasury().openingBalance);
-    const networkTreasuryBalance = () => r2(networkOpeningBalance() + sum(networkTransactions(), t => {
-        const a = num(t.amount);
-        return t.type === 'قبض' || t.type === 'إيداع' ? a : -a;
-    }));
+    const networkTreasuryBalance = () => r2(
+        sum(networkInvoices(), invoice => num(invoice.amount)) -
+        sum(networkExpenses(), expense => num(expense.amount))
+    );
 
     function networkNextInvoiceNo() {
         return 1 + networkInvoices().reduce((m, x) => Math.max(m, num(x.no)), 0);
